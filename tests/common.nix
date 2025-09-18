@@ -10,11 +10,20 @@ let
     ${pkgs.qemu-utils}/bin/qemu-img convert -O raw ${cirros_qcow} $out
   '';
 
-  virsh_ch_xml = { image ? "/var/lib/libvirt/storage-pools/nfs-share/nixos.img", numa ? false, hugepages ? false, prefault ? false, serial ? "pty" }:
+  virsh_ch_xml = {
+    name ? "testvm",
+    uuid ? "4eb6319a-4302-4407-9a56-802fc7e6a422",
+    image ? "/var/lib/libvirt/storage-pools/nfs-share/nixos.img",
+    mac ? "52:54:00:e5:b8:ef",
+    numa ? false,
+    hugepages ? false,
+    prefault ? false,
+    serial ? "pty"
+  }:
   ''
     <domain type='kvm' id='21050'>
-      <name>testvm</name>
-      <uuid>4eb6319a-4302-4407-9a56-802fc7e6a422</uuid>
+      <name>${name}</name>
+      <uuid>${uuid}</uuid>
       <memory unit='KiB'>2097152</memory>
       <currentMemory unit='KiB'>2097152</currentMemory>
       ${if numa then ''
@@ -80,7 +89,7 @@ let
           <target dev='vda' bus='virtio'/>
         </disk>
         <interface type='ethernet'>
-          <mac address='52:54:00:e5:b8:ef'/>
+          <mac address='${mac}'/>
           <target dev='vnet0'/>
           <model type='virtio'/>
           <driver queues='1'/>
@@ -92,7 +101,7 @@ let
         </serial>
         '' else if serial == "file" then ''
         <serial type='file'>
-          <source path='/tmp/vm_serial.log'/>
+          <source path='/tmp/vm_serial_${name}.log'/>
           <target port='0'/>
         </serial>
         '' else if serial == "tcp" then ''
@@ -332,6 +341,11 @@ in
         "/etc/domain-chv-cirros.xml" = {
           "C+" = {
             argument = "${pkgs.writeText "domain-cirros.xml" (virsh_ch_xml { image = "/var/lib/libvirt/storage-pools/nfs-share/cirros.img"; })}";
+          };
+        };
+        "/etc/domain-chv-cirros-testvm2.xml" = {
+          "C+" = {
+            argument = "${pkgs.writeText "domain-cirros-testvm2.xml" (virsh_ch_xml { name = "testvm2"; serial = "file"; uuid = "4eb6319a-4302-4407-9a56-802fc7e6a423"; mac = "52:54:00:e5:b8:ee"; image = "/var/lib/libvirt/storage-pools/nfs-share/cirros.img"; })}";
           };
         };
         "/etc/domain-chv-hugepages.xml" = {

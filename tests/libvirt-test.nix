@@ -28,6 +28,10 @@ pkgs.nixosTest {
         { from = "host"; host.port = 2222; guest.port = 22; }
         { from = "host"; host.port = 2223; guest.port = 16509; }
       ];
+      # Make sure we have more than one core for core scheduling testing
+      qemu.options = [
+        "-smp 4,cores=2,threads=2"
+      ];
     };
 
     networking.extraHosts = ''
@@ -71,6 +75,10 @@ pkgs.nixosTest {
       diskSize = 2048;
       forwardPorts = [
         { from = "host"; host.port = 3333; guest.port = 22; }
+      ];
+      # Make sure we have more than one core for core scheduling testing
+      qemu.options = [
+        "-smp 4,cores=2,threads=2"
       ];
     };
 
